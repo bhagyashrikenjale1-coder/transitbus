@@ -1,141 +1,132 @@
+
 import { useEffect, useState } from "react";
 
-const API_URL =
-  "http://localhost:5000/api/routes";
-
+const API_URL = "http://localhost:5000/api/routes";
+const DRIVER_API_URL = "http://localhost:5000/api/drivers";
 
 function RouteManagement() {
+  const [routes, setRoutes] = useState([]);
+  const [drivers, setDrivers] = useState([]);
 
-  const [routes, setRoutes] =
-    useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
-  const [loading, setLoading] =
-    useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingRoute, setEditingRoute] = useState(null);
 
-  const [search, setSearch] =
-    useState("");
+  const [form, setForm] = useState({
+    name: "",
+    source: "",
+    destination: "",
+    stops: "",
+    distanceKm: "",
+    estimatedMinutes: "",
+    fee: "",
+    driver: ""
+  });
 
-  const [showForm, setShowForm] =
-    useState(false);
-
-  const [editingRoute, setEditingRoute] =
-    useState(null);
-
-
-  const [form, setForm] =
-    useState({
-      name: "",
-      source: "",
-      destination: "",
-      stops: "",
-      distanceKm: "",
-      estimatedMinutes: "",
-      fee: ""
-    });
-
-
-  // ==========================================
+  // ======================================================
   // LOAD ROUTES
-  // ==========================================
+  // ======================================================
 
   const loadRoutes = async () => {
-
     try {
-
       setLoading(true);
 
-      const token =
-        localStorage.getItem(
-          "token"
-        );
-
+      const token = localStorage.getItem("token");
 
       if (!token) {
-
-        alert(
-          "Please login as admin"
-        );
-
-        window.location.href =
-          "/admin-login";
-
+        alert("Please login as admin");
+        window.location.href = "/admin-login";
         return;
       }
 
+      const response = await fetch(API_URL, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
 
-      const response =
-        await fetch(
-          API_URL,
-          {
-            method: "GET",
-
-            headers: {
-              Authorization:
-                `Bearer ${token}`
-            }
-          }
-        );
-
-
-      const data =
-        await response.json();
-
+      const data = await response.json();
 
       if (!response.ok) {
-
         throw new Error(
-          data.message ||
-          "Unable to load routes"
+          data.message || "Unable to load routes"
         );
-
       }
 
-
       setRoutes(data);
-
     } catch (error) {
-
-      console.error(error);
-
+      console.error("Load Routes Error:", error);
       alert(error.message);
-
     } finally {
-
       setLoading(false);
-
     }
   };
 
+  // ======================================================
+  // LOAD DRIVERS
+  // ======================================================
 
-  useEffect(() => {
+  const loadDrivers = async () => {
+    try {
+      const token = localStorage.getItem("token");
 
-    loadRoutes();
+      if (!token) {
+        return;
+      }
 
-  }, []);
+      const response = await fetch(
+        DRIVER_API_URL,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
 
+      const data = await response.json();
 
-  // ==========================================
-  // HANDLE CHANGE
-  // ==========================================
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Unable to load drivers"
+        );
+      }
 
-  const handleChange = (e) => {
-
-    setForm({
-      ...form,
-
-      [e.target.name]:
-        e.target.value
-    });
-
+      setDrivers(data);
+    } catch (error) {
+      console.error("Load Drivers Error:", error);
+      alert(error.message);
+    }
   };
 
+  // ======================================================
+  // INITIAL LOAD
+  // ======================================================
 
-  // ==========================================
+  useEffect(() => {
+    loadRoutes();
+    loadDrivers();
+  }, []);
+
+  // ======================================================
+  // HANDLE CHANGE
+  // ======================================================
+
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  // ======================================================
   // RESET FORM
-  // ==========================================
+  // ======================================================
 
   const resetForm = () => {
-
     setForm({
       name: "",
       source: "",
@@ -143,151 +134,88 @@ function RouteManagement() {
       stops: "",
       distanceKm: "",
       estimatedMinutes: "",
-      fee: ""
+      fee: "",
+      driver: ""
     });
 
     setEditingRoute(null);
-
   };
 
-
-  // ==========================================
+  // ======================================================
   // ADD ROUTE
-  // ==========================================
+  // ======================================================
 
-  const handleAddRoute =
-    async (e) => {
+  const handleAddRoute = async (e) => {
+    e.preventDefault();
 
-      e.preventDefault();
+    try {
+      const token = localStorage.getItem("token");
 
+      const stopsArray = form.stops
+        .split(",")
+        .map((stop) => stop.trim())
+        .filter((stop) => stop !== "");
 
-      try {
+      const response = await fetch(API_URL, {
+        method: "POST",
 
-        const token =
-          localStorage.getItem(
-            "token"
-          );
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
 
+        body: JSON.stringify({
+          name: form.name,
+          source: form.source,
+          destination: form.destination,
 
-        const stopsArray =
-          form.stops
-            .split(",")
-            .map(
-              stop =>
-                stop.trim()
-            )
-            .filter(
-              stop =>
-                stop !== ""
-            );
+          stops: stopsArray,
 
+          distanceKm:
+            Number(form.distanceKm) || 0,
 
-        const response =
-          await fetch(
-            API_URL,
-            {
-              method: "POST",
+          estimatedMinutes:
+            Number(form.estimatedMinutes) || 0,
 
-              headers: {
+          fee: Number(form.fee),
 
-                "Content-Type":
-                  "application/json",
+          driver:
+            form.driver || null
+        })
+      });
 
-                Authorization:
-                  `Bearer ${token}`
+      const data = await response.json();
 
-              },
-
-              body:
-                JSON.stringify({
-
-                  name:
-                    form.name,
-
-                  source:
-                    form.source,
-
-                  destination:
-                    form.destination,
-
-                  stops:
-                    stopsArray,
-
-                  distanceKm:
-                    Number(
-                      form.distanceKm
-                    ) || 0,
-
-                  estimatedMinutes:
-                    Number(
-                      form.estimatedMinutes
-                    ) || 0,
-
-                  fee:
-                    Number(
-                      form.fee
-                    )
-
-                })
-
-            }
-          );
-
-
-        const data =
-          await response.json();
-
-
-        if (!response.ok) {
-
-          throw new Error(
-            data.message ||
-            "Unable to add route"
-          );
-
-        }
-
-
-        alert(
-          "Route added successfully!"
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Unable to add route"
         );
-
-
-        resetForm();
-
-        setShowForm(false);
-
-        loadRoutes();
-
-      } catch (error) {
-
-        console.error(error);
-
-        alert(error.message);
-
       }
 
-    };
+      alert("Route added successfully!");
 
+      resetForm();
+      setShowForm(false);
 
-  // ==========================================
+      loadRoutes();
+    } catch (error) {
+      console.error("Add Route Error:", error);
+      alert(error.message);
+    }
+  };
+
+  // ======================================================
   // START EDIT
-  // ==========================================
+  // ======================================================
 
   const startEdit = (route) => {
-
     setEditingRoute(route);
-
     setShowForm(true);
 
-
     setForm({
+      name: route.name || "",
 
-      name:
-        route.name || "",
-
-      source:
-        route.source || "",
+      source: route.source || "",
 
       destination:
         route.destination || "",
@@ -304,273 +232,197 @@ function RouteManagement() {
         route.estimatedMinutes ?? "",
 
       fee:
-        route.fee ?? ""
+        route.fee ?? "",
 
+      driver:
+        route.driver?._id ||
+        route.driver ||
+        ""
     });
-
 
     window.scrollTo({
       top: 0,
       behavior: "smooth"
     });
-
   };
 
-
-  // ==========================================
+  // ======================================================
   // UPDATE ROUTE
-  // ==========================================
+  // ======================================================
 
-  const handleUpdateRoute =
-    async (e) => {
+  const handleUpdateRoute = async (e) => {
+    e.preventDefault();
 
-      e.preventDefault();
+    try {
+      const token = localStorage.getItem("token");
 
+      const stopsArray = form.stops
+        .split(",")
+        .map((stop) => stop.trim())
+        .filter((stop) => stop !== "");
 
-      try {
+      const response = await fetch(
+        `${API_URL}/${editingRoute._id}`,
+        {
+          method: "PUT",
 
-        const token =
-          localStorage.getItem(
-            "token"
-          );
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
 
+          body: JSON.stringify({
+            name: form.name,
 
-        const stopsArray =
-          form.stops
-            .split(",")
-            .map(
-              stop =>
-                stop.trim()
-            )
-            .filter(
-              stop =>
-                stop !== ""
-            );
+            source: form.source,
 
+            destination:
+              form.destination,
 
-        const response =
-          await fetch(
-            `${API_URL}/${editingRoute._id}`,
-            {
-              method: "PUT",
+            stops: stopsArray,
 
-              headers: {
+            distanceKm:
+              Number(form.distanceKm) || 0,
 
-                "Content-Type":
-                  "application/json",
+            estimatedMinutes:
+              Number(form.estimatedMinutes) || 0,
 
-                Authorization:
-                  `Bearer ${token}`
+            fee: Number(form.fee),
 
-              },
+            driver:
+              form.driver || null
+          })
+        }
+      );
 
-              body:
-                JSON.stringify({
+      const data = await response.json();
 
-                  name:
-                    form.name,
-
-                  source:
-                    form.source,
-
-                  destination:
-                    form.destination,
-
-                  stops:
-                    stopsArray,
-
-                  distanceKm:
-                    Number(
-                      form.distanceKm
-                    ) || 0,
-
-                  estimatedMinutes:
-                    Number(
-                      form.estimatedMinutes
-                    ) || 0,
-
-                  fee:
-                    Number(
-                      form.fee
-                    )
-
-                })
-
-            }
-          );
-
-
-        const data =
-          await response.json();
-
-
-        if (!response.ok) {
-
-          throw new Error(
-            data.message ||
+      if (!response.ok) {
+        throw new Error(
+          data.message ||
             "Unable to update route"
-          );
-
-        }
-
-
-        alert(
-          "Route updated successfully!"
         );
-
-
-        resetForm();
-
-        setShowForm(false);
-
-        loadRoutes();
-
-      } catch (error) {
-
-        console.error(error);
-
-        alert(error.message);
-
       }
 
-    };
+      alert(
+        "Route updated successfully!"
+      );
 
+      resetForm();
+      setShowForm(false);
 
-  // ==========================================
+      loadRoutes();
+    } catch (error) {
+      console.error(
+        "Update Route Error:",
+        error
+      );
+
+      alert(error.message);
+    }
+  };
+
+  // ======================================================
   // DELETE ROUTE
-  // ==========================================
+  // ======================================================
 
-  const deleteRoute =
-    async (id) => {
-
-      const confirmDelete =
-        window.confirm(
-          "Are you sure you want to delete this route?"
-        );
-
-
-      if (!confirmDelete) {
-        return;
-      }
-
-
-      try {
-
-        const token =
-          localStorage.getItem(
-            "token"
-          );
-
-
-        const response =
-          await fetch(
-            `${API_URL}/${id}`,
-            {
-              method: "DELETE",
-
-              headers: {
-                Authorization:
-                  `Bearer ${token}`
-              }
-            }
-          );
-
-
-        const data =
-          await response.json();
-
-
-        if (!response.ok) {
-
-          throw new Error(
-            data.message ||
-            "Unable to delete route"
-          );
-
-        }
-
-
-        alert(
-          "Route deleted successfully!"
-        );
-
-
-        loadRoutes();
-
-      } catch (error) {
-
-        console.error(error);
-
-        alert(error.message);
-
-      }
-
-    };
-
-
-  // ==========================================
-  // SEARCH
-  // ==========================================
-
-  const filteredRoutes =
-    routes.filter(
-      (route) => {
-
-        const text =
-          search
-            .toLowerCase()
-            .trim();
-
-
-        if (!text) {
-          return true;
-        }
-
-
-        const name =
-          (
-            route.name || ""
-          ).toLowerCase();
-
-
-        const source =
-          (
-            route.source || ""
-          ).toLowerCase();
-
-
-        const destination =
-          (
-            route.destination || ""
-          ).toLowerCase();
-
-
-        return (
-
-          name.includes(text) ||
-
-          source.includes(text) ||
-
-          destination.includes(text)
-
-        );
-
-      }
+  const deleteRoute = async (id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this route?"
     );
 
+    if (!confirmDelete) {
+      return;
+    }
 
-  // ==========================================
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(
+        `${API_URL}/${id}`,
+        {
+          method: "DELETE",
+
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message ||
+            "Unable to delete route"
+        );
+      }
+
+      alert(
+        "Route deleted successfully!"
+      );
+
+      loadRoutes();
+    } catch (error) {
+      console.error(
+        "Delete Route Error:",
+        error
+      );
+
+      alert(error.message);
+    }
+  };
+
+  // ======================================================
+  // SEARCH
+  // ======================================================
+
+  const filteredRoutes = routes.filter(
+    (route) => {
+      const text = search
+        .toLowerCase()
+        .trim();
+
+      if (!text) {
+        return true;
+      }
+
+      const name = (
+        route.name || ""
+      ).toLowerCase();
+
+      const source = (
+        route.source || ""
+      ).toLowerCase();
+
+      const destination = (
+        route.destination || ""
+      ).toLowerCase();
+
+      const driverName =
+        route.driver?.name
+          ? route.driver.name.toLowerCase()
+          : "";
+
+      return (
+        name.includes(text) ||
+        source.includes(text) ||
+        destination.includes(text) ||
+        driverName.includes(text)
+      );
+    }
+  );
+
+  // ======================================================
   // UI
-  // ==========================================
+  // ======================================================
 
   return (
-
     <div className="bus-page">
 
-
-      {/* ======================================
+      {/* ==================================================
           HEADER
-      ====================================== */}
+      ================================================== */}
 
       <header className="bus-nav">
 
@@ -579,7 +431,6 @@ function RouteManagement() {
           <div className="logo-icon">
             TB
           </div>
-
 
           <div>
 
@@ -595,12 +446,11 @@ function RouteManagement() {
 
         </div>
 
-
         <button
           className="back-dashboard"
           onClick={() =>
-            window.location.href =
-              "/admin-dashboard"
+            (window.location.href =
+              "/admin-dashboard")
           }
         >
           ← Dashboard
@@ -608,10 +458,9 @@ function RouteManagement() {
 
       </header>
 
-
-      {/* ======================================
+      {/* ==================================================
           HERO
-      ====================================== */}
+      ================================================== */}
 
       <section className="bus-hero">
 
@@ -621,26 +470,21 @@ function RouteManagement() {
             ROUTE MANAGEMENT
           </div>
 
-
           <h1>
-
             Manage your
             <br />
 
             <strong>
               transport routes.
             </strong>
-
           </h1>
 
-
           <p>
-            Add any route manually
-            and manage its transportation fee.
+            Add routes, set transportation
+            fees and assign drivers.
           </p>
 
         </div>
-
 
         <div className="fleet-stat">
 
@@ -648,11 +492,9 @@ function RouteManagement() {
             TOTAL ROUTES
           </span>
 
-
           <strong>
             {routes.length}
           </strong>
-
 
           <small>
             routes available
@@ -662,17 +504,15 @@ function RouteManagement() {
 
       </section>
 
-
-      {/* ======================================
+      {/* ==================================================
           MAIN
-      ====================================== */}
+      ================================================== */}
 
       <main className="bus-content">
 
-
-        {/* ======================================
+        {/* ==================================================
             ADD / EDIT FORM
-        ====================================== */}
+        ================================================== */}
 
         <section className="bus-form-card">
 
@@ -684,17 +524,13 @@ function RouteManagement() {
                 ROUTE OPERATIONS
               </span>
 
-
               <h2>
-
                 {editingRoute
                   ? "Edit Route"
                   : "Add Route"}
-
               </h2>
 
             </div>
-
 
             <button
               className="bus-submit"
@@ -711,15 +547,12 @@ function RouteManagement() {
 
               }}
             >
-
               {showForm
                 ? "Close"
                 : "+ Add Route"}
-
             </button>
 
           </div>
-
 
           {showForm && (
 
@@ -732,7 +565,6 @@ function RouteManagement() {
               }
             >
 
-
               {/* ROUTE NAME */}
 
               <div className="input-box">
@@ -741,7 +573,6 @@ function RouteManagement() {
                   ROUTE NAME
                 </label>
 
-
                 <input
                   type="text"
                   name="name"
@@ -749,13 +580,11 @@ function RouteManagement() {
                   onChange={
                     handleChange
                   }
-                  placeholder=
-                    "Example: Pune - Mumbai"
+                  placeholder="Example: COEP-SASTEWADI"
                   required
                 />
 
               </div>
-
 
               {/* SOURCE */}
 
@@ -765,23 +594,18 @@ function RouteManagement() {
                   STARTING POINT
                 </label>
 
-
                 <input
                   type="text"
                   name="source"
-                  value={
-                    form.source
-                  }
+                  value={form.source}
                   onChange={
                     handleChange
                   }
-                  placeholder=
-                    "Enter starting point"
+                  placeholder="Enter starting point"
                   required
                 />
 
               </div>
-
 
               {/* DESTINATION */}
 
@@ -790,7 +614,6 @@ function RouteManagement() {
                 <label>
                   DESTINATION
                 </label>
-
 
                 <input
                   type="text"
@@ -801,13 +624,11 @@ function RouteManagement() {
                   onChange={
                     handleChange
                   }
-                  placeholder=
-                    "Enter destination"
+                  placeholder="Enter destination"
                   required
                 />
 
               </div>
-
 
               {/* STOPS */}
 
@@ -817,20 +638,15 @@ function RouteManagement() {
                   STOPS
                 </label>
 
-
                 <input
                   type="text"
                   name="stops"
-                  value={
-                    form.stops
-                  }
+                  value={form.stops}
                   onChange={
                     handleChange
                   }
-                  placeholder=
-                    "Example: Lonavala, Panvel, Thane"
+                  placeholder="Example: Sastewadi, Katraj"
                 />
-
 
                 <small>
                   Separate multiple stops
@@ -839,7 +655,6 @@ function RouteManagement() {
 
               </div>
 
-
               {/* DISTANCE */}
 
               <div className="input-box">
@@ -847,7 +662,6 @@ function RouteManagement() {
                 <label>
                   DISTANCE (KM)
                 </label>
-
 
                 <input
                   type="number"
@@ -858,13 +672,11 @@ function RouteManagement() {
                   onChange={
                     handleChange
                   }
-                  placeholder=
-                    "Example: 150"
+                  placeholder="Example: 25"
                   min="0"
                 />
 
               </div>
-
 
               {/* TIME */}
 
@@ -873,7 +685,6 @@ function RouteManagement() {
                 <label>
                   ESTIMATED TIME (MINUTES)
                 </label>
-
 
                 <input
                   type="number"
@@ -884,13 +695,11 @@ function RouteManagement() {
                   onChange={
                     handleChange
                   }
-                  placeholder=
-                    "Example: 180"
+                  placeholder="Example: 60"
                   min="0"
                 />
 
               </div>
-
 
               {/* FEE */}
 
@@ -900,24 +709,69 @@ function RouteManagement() {
                   ROUTE FEE
                 </label>
 
-
                 <input
                   type="number"
                   name="fee"
-                  value={
-                    form.fee
-                  }
+                  value={form.fee}
                   onChange={
                     handleChange
                   }
-                  placeholder=
-                    "Example: 2500"
+                  placeholder="Example: 2500"
                   min="0"
                   required
                 />
 
               </div>
 
+              {/* ==================================================
+                  DRIVER
+              ================================================== */}
+
+              <div className="input-box">
+
+                <label>
+                  ASSIGN DRIVER
+                </label>
+
+                <select
+                  name="driver"
+                  value={form.driver}
+                  onChange={
+                    handleChange
+                  }
+                >
+
+                  <option value="">
+                    -- No Driver Assigned --
+                  </option>
+
+                  {drivers.map(
+                    (driver) => (
+
+                      <option
+                        key={
+                          driver._id
+                        }
+                        value={
+                          driver._id
+                        }
+                      >
+                        {driver.name}
+                        {" - "}
+                        {driver.phone}
+                      </option>
+
+                    )
+                  )}
+
+                </select>
+
+                <small>
+                  Select the driver who
+                  operates this route.
+                </small>
+
+              </div>
 
               {/* SUBMIT */}
 
@@ -925,13 +779,10 @@ function RouteManagement() {
                 className="bus-submit"
                 type="submit"
               >
-
                 {editingRoute
                   ? "Update Route →"
                   : "Add Route →"}
-
               </button>
-
 
               {/* CANCEL */}
 
@@ -961,13 +812,11 @@ function RouteManagement() {
 
         </section>
 
-
-        {/* ======================================
+        {/* ==================================================
             ROUTE LIST
-        ====================================== */}
+        ================================================== */}
 
         <section className="bus-list-card">
-
 
           <div
             className="content-heading"
@@ -989,15 +838,11 @@ function RouteManagement() {
                 ROUTE DIRECTORY
               </span>
 
-
               <h2>
                 All Routes
               </h2>
 
             </div>
-
-
-            {/* SEARCH */}
 
             <input
               type="text"
@@ -1007,8 +852,7 @@ function RouteManagement() {
                   e.target.value
                 )
               }
-              placeholder=
-                "🔍 Search route..."
+              placeholder="🔍 Search route..."
               style={{
                 width: "260px",
                 padding:
@@ -1024,7 +868,6 @@ function RouteManagement() {
 
           </div>
 
-
           {/* COUNT */}
 
           <div
@@ -1033,7 +876,6 @@ function RouteManagement() {
                 "20px"
             }}
           >
-
             Showing{" "}
 
             <strong>
@@ -1049,9 +891,7 @@ function RouteManagement() {
             </strong>
 
             {" "}routes
-
           </div>
-
 
           {/* LOADING */}
 
@@ -1061,13 +901,10 @@ function RouteManagement() {
               Loading routes...
             </div>
 
-          ) : filteredRoutes.length ===
-            0 ? (
+          ) : filteredRoutes.length === 0 ? (
 
             <div className="bus-empty">
-
               No routes found.
-
             </div>
 
           ) : (
@@ -1097,19 +934,15 @@ function RouteManagement() {
                     </th>
 
                     <th>
-                      STOPS
-                    </th>
-
-                    <th>
-                      DISTANCE
-                    </th>
-
-                    <th>
-                      TIME
-                    </th>
-
-                    <th>
                       FEE
+                    </th>
+
+                    <th>
+                      DRIVER
+                    </th>
+
+                    <th>
+                      DRIVER MOBILE
                     </th>
 
                     <th>
@@ -1119,7 +952,6 @@ function RouteManagement() {
                   </tr>
 
                 </thead>
-
 
                 <tbody>
 
@@ -1139,7 +971,6 @@ function RouteManagement() {
                           {index + 1}
                         </td>
 
-
                         <td>
 
                           <strong>
@@ -1150,13 +981,11 @@ function RouteManagement() {
 
                         </td>
 
-
                         <td>
                           {
                             route.source
                           }
                         </td>
-
 
                         <td>
                           {
@@ -1164,57 +993,35 @@ function RouteManagement() {
                           }
                         </td>
 
-
-                        <td>
-
-                          {route.stops &&
-                          route.stops.length > 0
-                            ? route.stops.join(
-                                ", "
-                              )
-                            : "No stops"}
-
-                        </td>
-
-
-                        <td>
-
-                          {
-                            route.distanceKm ||
-                            0
-                          }{" "}
-                          km
-
-                        </td>
-
-
-                        <td>
-
-                          {
-                            route.estimatedMinutes ||
-                            0
-                          }{" "}
-                          min
-
-                        </td>
-
-
                         <td>
 
                           <strong>
-
                             ₹
                             {
                               Number(
                                 route.fee ||
-                                0
+                                  0
                               )
                             }
-
                           </strong>
 
                         </td>
 
+                        <td>
+
+                          {route.driver?.name
+                            ? route.driver.name
+                            : "Not assigned"}
+
+                        </td>
+
+                        <td>
+
+                          {route.driver?.phone
+                            ? route.driver.phone
+                            : "Not assigned"}
+
+                        </td>
 
                         <td>
 
@@ -1226,8 +1033,6 @@ function RouteManagement() {
                                 "8px"
                             }}
                           >
-
-                            {/* EDIT */}
 
                             <button
                               type="button"
@@ -1253,9 +1058,6 @@ function RouteManagement() {
                             >
                               Edit
                             </button>
-
-
-                            {/* DELETE */}
 
                             <button
                               type="button"
@@ -1303,10 +1105,9 @@ function RouteManagement() {
 
       </main>
 
-
-      {/* ======================================
+      {/* ==================================================
           FOOTER
-      ====================================== */}
+      ================================================== */}
 
       <footer className="bus-footer">
 
@@ -1324,5 +1125,5 @@ function RouteManagement() {
   );
 }
 
-
 export default RouteManagement;
+

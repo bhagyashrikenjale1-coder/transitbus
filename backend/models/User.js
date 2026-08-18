@@ -7,7 +7,7 @@ const mongoose = require("mongoose");
 const userSchema = new mongoose.Schema(
   {
     // ====================================================
-    // BASIC DETAILS
+    // NAME
     // ====================================================
 
     name: {
@@ -16,6 +16,10 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
 
+    // ====================================================
+    // EMAIL
+    // ====================================================
+
     email: {
       type: String,
       required: true,
@@ -23,6 +27,10 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+
+    // ====================================================
+    // PASSWORD
+    // ====================================================
 
     password: {
       type: String,
@@ -40,7 +48,7 @@ const userSchema = new mongoose.Schema(
     },
 
     // ====================================================
-    // STUDENT DETAILS
+    // STUDENT BRANCH
     // ====================================================
 
     branch: {
@@ -49,19 +57,39 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
 
+    // ====================================================
+    // STUDENT ROUTE
+    // IMPORTANT: ROUTE IS NOW OBJECTID
+    // ====================================================
+
     route: {
-      type: String,
-      default: "",
-      trim: true,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Route",
+      default: null,
+    },
+
+    // ====================================================
+    // OLD / DIRECT FEE
+    // ====================================================
+
+    fee: {
+      type: Number,
+      default: 0,
     },
   },
+
   {
     timestamps: true,
   }
 );
 
 // ======================================================
-// EXPORT
+// USER MODEL
 // ======================================================
 
-module.exports = mongoose.model("User", userSchema);
+const User = mongoose.model(
+  "User",
+  userSchema
+);
+
+module.exports = User;

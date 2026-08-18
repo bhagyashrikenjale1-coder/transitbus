@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 // ==========================================
@@ -18,6 +19,12 @@ import BusManagement from "./pages/BusManagement";
 import RouteManagement from "./pages/RouteManagement";
 import DriverManagement from "./pages/DriverManagement";
 import StudentManagement from "./pages/StudentManagement";
+
+// ==========================================
+// NOTICE MANAGEMENT
+// ==========================================
+
+import NoticeManagement from "./pages/NoticeManagement";
 
 
 // ==========================================
@@ -101,6 +108,16 @@ function App() {
 
 
         {/* ======================================
+            NOTICE MANAGEMENT
+        ====================================== */}
+
+        <Route
+          path="/notice-management"
+          element={<NoticeManagement />}
+        />
+
+
+        {/* ======================================
             STUDENT
         ====================================== */}
 
@@ -126,3 +143,4 @@ function App() {
 }
 
 export default App;
+

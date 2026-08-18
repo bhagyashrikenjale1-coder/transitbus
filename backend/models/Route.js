@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const routeSchema = new mongoose.Schema(
@@ -39,6 +40,16 @@ const routeSchema = new mongoose.Schema(
       type: Number,
       required: true,
       default: 0
+    },
+
+    // ==========================================
+    // ASSIGNED DRIVER
+    // ==========================================
+
+    driver: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Driver",
+      default: null
     }
   },
   {
@@ -46,5 +57,8 @@ const routeSchema = new mongoose.Schema(
   }
 );
 
-module.exports =
-  mongoose.model("Route", routeSchema);
+module.exports = mongoose.model(
+  "Route",
+  routeSchema
+);
+

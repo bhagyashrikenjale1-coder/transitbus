@@ -21,7 +21,7 @@ function Welcome() {
             </div>
 
             <div className="welcome-brand-subtitle">
-              SMART TRANSPORT MANAGEMENT
+              COLLEGE OF ENGINEERING PHALTAN
             </div>
           </div>
 
@@ -40,20 +40,21 @@ function Welcome() {
         <section className="welcome-content">
 
           <div className="welcome-label">
-            SMART TRANSIT MANAGEMENT SYSTEM
+            COLLEGE OF ENGINEERING PHALTAN
           </div>
 
           <h1 className="welcome-title">
-            Move smarter.
+            Welcome to
             <br />
-            <span>Travel better.</span>
+            <span>College of Engineering Phaltan</span>
+            <br />
+            Bus Management System
           </h1>
 
           <p className="welcome-description">
-            TransitBus makes bus transportation simple,
-            organized and connected. Manage buses,
-            routes and student travel from one
-            professional platform.
+            Manage college bus transportation,
+            routes, drivers and student travel
+            from one simple and organized platform.
           </p>
 
 
@@ -89,7 +90,7 @@ function Welcome() {
 
             <div>
               <strong>02</strong>
-              <span>Route Tracking</span>
+              <span>Route Management</span>
             </div>
 
             <div>
@@ -126,7 +127,7 @@ function Welcome() {
             </strong>
 
             <small>
-              TransitBus Network
+              College Bus Network
             </small>
 
           </div>
@@ -134,12 +135,12 @@ function Welcome() {
 
           <div className="visual-location location-one">
             <span></span>
-            Mapusa
+            Phaltan
           </div>
 
           <div className="visual-location location-two">
             <span></span>
-            Panaji
+            College
           </div>
 
         </section>
@@ -152,7 +153,7 @@ function Welcome() {
       <footer className="welcome-footer">
 
         <span>
-          TRANSITBUS © 2026
+          COLLEGE OF ENGINEERING PHALTAN © 2026
         </span>
 
         <span>

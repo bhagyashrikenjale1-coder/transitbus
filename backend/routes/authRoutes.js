@@ -3,11 +3,11 @@ const express = require("express");
 const {
   register,
   login,
+  getProfile,
   getStudents,
-  createStudent,
-  updateStudent,
-  deleteStudent,
-  getMyProfile,
+  getUserById,
+  updateUser,
+  deleteUser,
 } = require("../controllers/authController");
 
 const {
@@ -18,25 +18,29 @@ const {
 const router = express.Router();
 
 // ======================================================
-// AUTH
+// REGISTER
 // ======================================================
 
 router.post("/register", register);
 
+// ======================================================
+// LOGIN
+// ======================================================
+
 router.post("/login", login);
 
 // ======================================================
-// STUDENT PROFILE
+// CURRENT USER PROFILE
 // ======================================================
 
 router.get(
-  "/me",
+  "/profile",
   protect,
-  getMyProfile
+  getProfile
 );
 
 // ======================================================
-// ADMIN - STUDENT MANAGEMENT
+// GET ALL STUDENTS
 // ======================================================
 
 router.get(
@@ -46,25 +50,48 @@ router.get(
   getStudents
 );
 
+// ======================================================
+// ADD STUDENT
+// ======================================================
+
 router.post(
   "/students",
   protect,
   adminOnly,
-  createStudent
+  register
 );
+
+// ======================================================
+// GET USER BY ID
+// ======================================================
+
+router.get(
+  "/users/:id",
+  protect,
+  adminOnly,
+  getUserById
+);
+
+// ======================================================
+// UPDATE STUDENT
+// ======================================================
 
 router.put(
   "/students/:id",
   protect,
   adminOnly,
-  updateStudent
+  updateUser
 );
+
+// ======================================================
+// DELETE STUDENT
+// ======================================================
 
 router.delete(
   "/students/:id",
   protect,
   adminOnly,
-  deleteStudent
+  deleteUser
 );
 
 module.exports = router;

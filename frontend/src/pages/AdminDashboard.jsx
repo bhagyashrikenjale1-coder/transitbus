@@ -1,6 +1,8 @@
+
 import { useEffect, useState } from "react";
 
 function AdminDashboard() {
+
   // ==========================================
   // ADMIN DETAILS
   // ==========================================
@@ -13,14 +15,12 @@ function AdminDashboard() {
   // ==========================================
 
   const [darkMode, setDarkMode] = useState(() => {
-    const savedTheme = localStorage.getItem("adminTheme");
+
+    const savedTheme =
+      localStorage.getItem("adminTheme");
 
     if (savedTheme === "dark") {
       return true;
-    }
-
-    if (savedTheme === "light") {
-      return false;
     }
 
     return false;
@@ -36,36 +36,51 @@ function AdminDashboard() {
   // PROFILE
   // ==========================================
 
-  const [showProfile, setShowProfile] = useState(false);
+  const [showProfile, setShowProfile] =
+    useState(false);
+
 
   // ==========================================
   // LOAD ADMIN
   // ==========================================
 
   useEffect(() => {
-    const name = localStorage.getItem("userName");
-    const email = localStorage.getItem("userEmail");
+
+    const name =
+      localStorage.getItem("userName");
+
+    const email =
+      localStorage.getItem("userEmail");
 
     setAdminName(name || "Admin");
     setAdminEmail(email || "");
+
   }, []);
+
 
   // ==========================================
   // SAVE THEME
   // ==========================================
 
   useEffect(() => {
+
     localStorage.setItem(
       "adminTheme",
       darkMode ? "dark" : "light"
     );
 
     document.body.style.backgroundColor =
-      darkMode ? "#0b0f19" : "#f5f7fb";
+      darkMode
+        ? "#0b0f19"
+        : "#f5f7fb";
 
     document.body.style.color =
-      darkMode ? "#ffffff" : "#111827";
+      darkMode
+        ? "#ffffff"
+        : "#111827";
+
   }, [darkMode]);
+
 
   // ==========================================
   // NAVIGATION
@@ -75,11 +90,13 @@ function AdminDashboard() {
     window.location.href = path;
   };
 
+
   // ==========================================
   // LOGOUT
   // ==========================================
 
   const handleLogout = () => {
+
     localStorage.removeItem("token");
     localStorage.removeItem("userRole");
     localStorage.removeItem("userId");
@@ -87,125 +104,218 @@ function AdminDashboard() {
     localStorage.removeItem("userEmail");
 
     window.location.href = "/";
+
   };
+
 
   // ==========================================
   // SEARCH
   // ==========================================
 
   const handleSearch = (e) => {
+
     const value = e.target.value;
 
     setSearch(value);
 
-    const text = value.toLowerCase().trim();
+    const text =
+      value.toLowerCase().trim();
 
     if (!text) {
       return;
     }
 
-    // Direct page search
+
     if (text.includes("overview")) {
+
       openPage("/admin-overview");
+
       return;
     }
+
 
     if (
       text.includes("recent") ||
       text.includes("activity")
     ) {
+
       openPage("/recent-activity");
+
       return;
     }
+
 
     if (text.includes("bus")) {
+
       openPage("/bus-management");
+
       return;
     }
+
 
     if (text.includes("route")) {
+
       openPage("/route-management");
+
       return;
     }
+
 
     if (text.includes("driver")) {
+
       openPage("/driver-management");
+
       return;
     }
 
+
     if (text.includes("student")) {
+
       openPage("/student-management");
+
       return;
     }
+
+
+    // NOTICE SEARCH
+
+    if (
+      text.includes("notice") ||
+      text.includes("notices") ||
+      text.includes("announcement")
+    ) {
+
+      openPage("/notice-management");
+
+      return;
+    }
+
   };
+
 
   // ==========================================
   // STYLES
   // ==========================================
 
   const pageStyle = {
+
     minHeight: "100vh",
-    background: darkMode
-      ? "#0b0f19"
-      : "#f5f7fb",
-    color: darkMode
-      ? "#ffffff"
-      : "#111827",
+
+    background:
+      darkMode
+        ? "#0b0f19"
+        : "#f5f7fb",
+
+    color:
+      darkMode
+        ? "#ffffff"
+        : "#111827",
+
     transition:
       "all 0.3s ease"
+
   };
 
+
   const cardStyle = {
-    background: darkMode
-      ? "#111827"
-      : "#ffffff",
 
-    border: darkMode
-      ? "1px solid #1f2937"
-      : "1px solid #e5e7eb",
+    background:
+      darkMode
+        ? "#111827"
+        : "#ffffff",
 
-    color: darkMode
-      ? "#ffffff"
-      : "#111827",
+    border:
+      darkMode
+        ? "1px solid #1f2937"
+        : "1px solid #e5e7eb",
+
+    color:
+      darkMode
+        ? "#ffffff"
+        : "#111827",
 
     borderRadius: "14px",
 
     transition:
       "all 0.3s ease"
+
   };
+
 
   const mutedStyle = {
-    color: darkMode
-      ? "#9ca3af"
-      : "#6b7280"
+
+    color:
+      darkMode
+        ? "#9ca3af"
+        : "#6b7280"
+
   };
 
-  const moduleButtonStyle = {
-    width: "100%",
-    padding: "14px 18px",
+
+  // ==========================================
+  // BLUE BUTTON
+  // ==========================================
+
+  const blueButtonStyle = {
+
+    padding: "11px 18px",
+
     border: "none",
-    borderRadius: "9px",
+
+    borderRadius: "8px",
+
     cursor: "pointer",
-    background: darkMode
-      ? "#ffffff"
-      : "#111827",
-    color: darkMode
-      ? "#111827"
-      : "#ffffff",
+
+    background: "#2563eb",
+
+    color: "#ffffff",
+
     fontSize: "14px",
+
     fontWeight: "700",
-    marginTop: "15px"
+
+    transition:
+      "all 0.2s ease"
+
   };
+
+
+  // ==========================================
+  // BLACK LOGOUT BUTTON
+  // ==========================================
+
+  const logoutStyle = {
+
+    padding: "10px 16px",
+
+    border: "none",
+
+    borderRadius: "8px",
+
+    cursor: "pointer",
+
+    background: "#111111",
+
+    color: "#ffffff",
+
+    fontSize: "14px",
+
+    fontWeight: "700"
+
+  };
+
 
   // ==========================================
   // RENDER
   // ==========================================
 
   return (
+
     <div
       className="bus-page"
       style={pageStyle}
     >
+
 
       {/* ======================================
           HEADER
@@ -214,25 +324,40 @@ function AdminDashboard() {
       <header
         className="bus-nav"
         style={{
-          background: darkMode
-            ? "#0f172a"
-            : "#ffffff",
 
-          borderBottom: darkMode
-            ? "1px solid #1f2937"
-            : "1px solid #e5e7eb",
+          background:
+            darkMode
+              ? "#0f172a"
+              : "#ffffff",
+
+          borderBottom:
+            darkMode
+              ? "1px solid #1f2937"
+              : "1px solid #e5e7eb",
 
           position: "relative"
+
         }}
       >
+
 
         {/* BRAND */}
 
         <div className="brand">
 
-          <div className="logo-icon">
+
+          {/* BLUE TB LOGO */}
+
+          <div
+            className="logo-icon"
+            style={{
+              background: "#2563eb",
+              color: "#ffffff"
+            }}
+          >
             TB
           </div>
+
 
           <div>
 
@@ -260,6 +385,7 @@ function AdminDashboard() {
           }}
         >
 
+
           {/* THEME */}
 
           <button
@@ -268,28 +394,37 @@ function AdminDashboard() {
               setDarkMode(!darkMode)
             }
             style={{
+
               padding: "10px 14px",
+
               borderRadius: "8px",
 
-              border: darkMode
-                ? "1px solid #374151"
-                : "1px solid #d1d5db",
+              border:
+                darkMode
+                  ? "1px solid #374151"
+                  : "1px solid #d1d5db",
 
-              background: darkMode
-                ? "#111827"
-                : "#ffffff",
+              background:
+                darkMode
+                  ? "#111827"
+                  : "#ffffff",
 
-              color: darkMode
-                ? "#ffffff"
-                : "#111827",
+              color:
+                darkMode
+                  ? "#ffffff"
+                  : "#111827",
 
               cursor: "pointer",
+
               fontWeight: "600"
+
             }}
           >
+
             {darkMode
               ? "☀️ Light"
               : "🌙 Dark"}
+
           </button>
 
 
@@ -301,34 +436,43 @@ function AdminDashboard() {
               setShowProfile(!showProfile)
             }
             style={{
+
               padding: "10px 14px",
+
               borderRadius: "8px",
 
-              border: darkMode
-                ? "1px solid #374151"
-                : "1px solid #d1d5db",
+              border:
+                darkMode
+                  ? "1px solid #374151"
+                  : "1px solid #d1d5db",
 
-              background: darkMode
-                ? "#111827"
-                : "#ffffff",
+              background:
+                darkMode
+                  ? "#111827"
+                  : "#ffffff",
 
-              color: darkMode
-                ? "#ffffff"
-                : "#111827",
+              color:
+                darkMode
+                  ? "#ffffff"
+                  : "#111827",
 
               cursor: "pointer",
+
               fontWeight: "600"
+
             }}
           >
+
             👤 {adminName}
+
           </button>
 
 
-          {/* LOGOUT */}
+          {/* BLACK LOGOUT */}
 
           <button
-            className="back-dashboard"
             onClick={handleLogout}
+            style={logoutStyle}
           >
             Logout
           </button>
@@ -346,12 +490,17 @@ function AdminDashboard() {
 
         <div
           style={{
+
             position: "absolute",
+
             top: "85px",
+
             right: "30px",
+
             zIndex: 100,
 
             width: "300px",
+
             padding: "22px",
 
             borderRadius: "14px",
@@ -360,16 +509,24 @@ function AdminDashboard() {
               "0 15px 40px rgba(0,0,0,0.18)",
 
             ...cardStyle
+
           }}
         >
 
+
           <div
             style={{
+
               fontSize: "12px",
+
               fontWeight: "700",
+
               letterSpacing: "1px",
+
               opacity: 0.65,
+
               marginBottom: "8px"
+
             }}
           >
             ADMIN PROFILE
@@ -407,7 +564,10 @@ function AdminDashboard() {
 
 
           <button
-            style={moduleButtonStyle}
+            style={{
+              ...logoutStyle,
+              width: "100%"
+            }}
             onClick={handleLogout}
           >
             Logout
@@ -419,130 +579,76 @@ function AdminDashboard() {
 
 
       {/* ======================================
-          GLOBAL SEARCH
+          SMALL SEARCH
       ====================================== */}
 
       <section
         style={{
-          padding: "25px 5%",
-          background: darkMode
-            ? "#0f172a"
-            : "#ffffff",
 
-          borderBottom: darkMode
-            ? "1px solid #1f2937"
-            : "1px solid #e5e7eb"
+          padding: "14px 5%",
+
+          background:
+            darkMode
+              ? "#0f172a"
+              : "#ffffff",
+
+          borderBottom:
+            darkMode
+              ? "1px solid #1f2937"
+              : "1px solid #e5e7eb"
+
         }}
       >
 
         <div
           style={{
-            maxWidth: "1100px",
-            margin: "0 auto"
+
+            maxWidth: "1200px",
+
+            margin: "0 auto",
+
+            display: "flex",
+
+            justifyContent: "flex-end"
+
           }}
         >
-
-          <div
-            style={{
-              fontSize: "12px",
-              fontWeight: "700",
-              letterSpacing: "1px",
-              marginBottom: "8px",
-              opacity: 0.65
-            }}
-          >
-            GLOBAL SEARCH
-          </div>
-
 
           <input
             type="text"
             value={search}
             onChange={handleSearch}
-            placeholder="🔍 Search Overview, Bus, Route, Driver, Student or Recent Activity..."
+            placeholder="🔍 Search..."
             style={{
-              width: "100%",
-              boxSizing: "border-box",
 
-              padding: "15px 18px",
+              width: "260px",
 
-              borderRadius: "10px",
+              padding:
+                "10px 14px",
 
-              border: darkMode
-                ? "1px solid #374151"
-                : "1px solid #d1d5db",
+              borderRadius: "8px",
 
-              background: darkMode
-                ? "#111827"
-                : "#ffffff",
+              border:
+                darkMode
+                  ? "1px solid #374151"
+                  : "1px solid #d1d5db",
 
-              color: darkMode
-                ? "#ffffff"
-                : "#111827",
+              background:
+                darkMode
+                  ? "#111827"
+                  : "#ffffff",
 
-              fontSize: "15px",
+              color:
+                darkMode
+                  ? "#ffffff"
+                  : "#111827",
+
+              fontSize: "14px",
+
               outline: "none"
+
             }}
           />
-
-        </div>
-
-      </section>
-
-
-      {/* ======================================
-          HERO
-      ====================================== */}
-
-      <section
-        className="bus-hero"
-        style={{
-          background: darkMode
-            ? "#111827"
-            : undefined
-        }}
-      >
-
-        <div>
-
-          <div className="hero-label">
-            ADMIN DASHBOARD
-          </div>
-
-
-          <h1>
-            Welcome,
-            <br />
-
-            <strong>
-              {adminName}
-            </strong>
-          </h1>
-
-
-          <p>
-            Welcome to the TransitBus
-            administration panel.
-            Select a module below
-            to manage your system.
-          </p>
-
-        </div>
-
-
-        <div className="fleet-stat">
-
-          <span>
-            ADMIN PANEL
-          </span>
-
-          <strong>
-            06
-          </strong>
-
-          <small>
-            management options
-          </small>
 
         </div>
 
@@ -557,13 +663,14 @@ function AdminDashboard() {
 
 
         {/* ======================================
-            ADMIN MODULES
+            MANAGEMENT MODULES
         ====================================== */}
 
         <section
           className="bus-form-card"
           style={cardStyle}
         >
+
 
           <div className="content-heading">
 
@@ -585,18 +692,12 @@ function AdminDashboard() {
           <div className="dashboard-grid">
 
 
-            {/* ==================================
-                OVERVIEW
-            ================================== */}
+            {/* OVERVIEW */}
 
             <div
               className="dashboard-card"
               style={cardStyle}
             >
-
-              <div className="card-icon">
-                OV
-              </div>
 
               <h2>
                 Dashboard Overview
@@ -609,7 +710,7 @@ function AdminDashboard() {
               </p>
 
               <button
-                style={moduleButtonStyle}
+                style={blueButtonStyle}
                 onClick={() =>
                   openPage(
                     "/admin-overview"
@@ -622,18 +723,12 @@ function AdminDashboard() {
             </div>
 
 
-            {/* ==================================
-                RECENT ACTIVITY
-            ================================== */}
+            {/* RECENT ACTIVITY */}
 
             <div
               className="dashboard-card"
               style={cardStyle}
             >
-
-              <div className="card-icon">
-                RA
-              </div>
 
               <h2>
                 Recent Activity
@@ -646,7 +741,7 @@ function AdminDashboard() {
               </p>
 
               <button
-                style={moduleButtonStyle}
+                style={blueButtonStyle}
                 onClick={() =>
                   openPage(
                     "/recent-activity"
@@ -659,18 +754,12 @@ function AdminDashboard() {
             </div>
 
 
-            {/* ==================================
-                BUS MANAGEMENT
-            ================================== */}
+            {/* BUS MANAGEMENT */}
 
             <div
               className="dashboard-card"
               style={cardStyle}
             >
-
-              <div className="card-icon">
-                BUS
-              </div>
 
               <h2>
                 Bus Management
@@ -682,7 +771,7 @@ function AdminDashboard() {
               </p>
 
               <button
-                style={moduleButtonStyle}
+                style={blueButtonStyle}
                 onClick={() =>
                   openPage(
                     "/bus-management"
@@ -695,18 +784,12 @@ function AdminDashboard() {
             </div>
 
 
-            {/* ==================================
-                ROUTE MANAGEMENT
-            ================================== */}
+            {/* ROUTE MANAGEMENT */}
 
             <div
               className="dashboard-card"
               style={cardStyle}
             >
-
-              <div className="card-icon">
-                RT
-              </div>
 
               <h2>
                 Route Management
@@ -718,7 +801,7 @@ function AdminDashboard() {
               </p>
 
               <button
-                style={moduleButtonStyle}
+                style={blueButtonStyle}
                 onClick={() =>
                   openPage(
                     "/route-management"
@@ -731,18 +814,12 @@ function AdminDashboard() {
             </div>
 
 
-            {/* ==================================
-                DRIVER MANAGEMENT
-            ================================== */}
+            {/* DRIVER MANAGEMENT */}
 
             <div
               className="dashboard-card"
               style={cardStyle}
             >
-
-              <div className="card-icon">
-                DR
-              </div>
 
               <h2>
                 Driver Management
@@ -754,7 +831,7 @@ function AdminDashboard() {
               </p>
 
               <button
-                style={moduleButtonStyle}
+                style={blueButtonStyle}
                 onClick={() =>
                   openPage(
                     "/driver-management"
@@ -767,18 +844,12 @@ function AdminDashboard() {
             </div>
 
 
-            {/* ==================================
-                STUDENT MANAGEMENT
-            ================================== */}
+            {/* STUDENT MANAGEMENT */}
 
             <div
               className="dashboard-card"
               style={cardStyle}
             >
-
-              <div className="card-icon">
-                ST
-              </div>
 
               <h2>
                 Student Management
@@ -790,7 +861,7 @@ function AdminDashboard() {
               </p>
 
               <button
-                style={moduleButtonStyle}
+                style={blueButtonStyle}
                 onClick={() =>
                   openPage(
                     "/student-management"
@@ -801,6 +872,39 @@ function AdminDashboard() {
               </button>
 
             </div>
+
+
+            {/* ==================================
+                NOTICE MANAGEMENT
+            ================================== */}
+
+            <div
+              className="dashboard-card"
+              style={cardStyle}
+            >
+
+              <h2>
+                📢 Notice Management
+              </h2>
+
+              <p style={mutedStyle}>
+                Create, publish, edit and
+                manage notices for students.
+              </p>
+
+              <button
+                style={blueButtonStyle}
+                onClick={() =>
+                  openPage(
+                    "/notice-management"
+                  )
+                }
+              >
+                Manage Notices →
+              </button>
+
+            </div>
+
 
           </div>
 
@@ -815,6 +919,7 @@ function AdminDashboard() {
           className="bus-list-card"
           style={cardStyle}
         >
+
 
           <div className="content-heading">
 
@@ -833,16 +938,23 @@ function AdminDashboard() {
           </div>
 
 
+          {/* BLUE QUICK NAVIGATION BUTTONS */}
+
           <div
             style={{
+
               display: "flex",
+
               gap: "10px",
+
               flexWrap: "wrap"
+
             }}
           >
 
+
             <button
-              className="back-dashboard"
+              style={blueButtonStyle}
               onClick={() =>
                 openPage(
                   "/admin-overview"
@@ -854,7 +966,7 @@ function AdminDashboard() {
 
 
             <button
-              className="back-dashboard"
+              style={blueButtonStyle}
               onClick={() =>
                 openPage(
                   "/recent-activity"
@@ -866,7 +978,7 @@ function AdminDashboard() {
 
 
             <button
-              className="back-dashboard"
+              style={blueButtonStyle}
               onClick={() =>
                 openPage(
                   "/bus-management"
@@ -878,7 +990,7 @@ function AdminDashboard() {
 
 
             <button
-              className="back-dashboard"
+              style={blueButtonStyle}
               onClick={() =>
                 openPage(
                   "/route-management"
@@ -890,7 +1002,7 @@ function AdminDashboard() {
 
 
             <button
-              className="back-dashboard"
+              style={blueButtonStyle}
               onClick={() =>
                 openPage(
                   "/driver-management"
@@ -902,7 +1014,7 @@ function AdminDashboard() {
 
 
             <button
-              className="back-dashboard"
+              style={blueButtonStyle}
               onClick={() =>
                 openPage(
                   "/student-management"
@@ -911,6 +1023,21 @@ function AdminDashboard() {
             >
               Student Management
             </button>
+
+
+            {/* NOTICE QUICK NAVIGATION */}
+
+            <button
+              style={blueButtonStyle}
+              onClick={() =>
+                openPage(
+                  "/notice-management"
+                )
+              }
+            >
+              📢 Notice Management
+            </button>
+
 
           </div>
 
@@ -926,9 +1053,12 @@ function AdminDashboard() {
       <footer
         className="bus-footer"
         style={{
-          background: darkMode
-            ? "#0f172a"
-            : undefined
+
+          background:
+            darkMode
+              ? "#0f172a"
+              : undefined
+
         }}
       >
 
@@ -943,7 +1073,10 @@ function AdminDashboard() {
       </footer>
 
     </div>
+
   );
+
 }
 
 export default AdminDashboard;
+

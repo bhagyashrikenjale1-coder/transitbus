@@ -32,8 +32,9 @@ exports.getBuses = async (req, res) => {
 exports.getBusById = async (req, res) => {
   try {
 
-    const bus =
-      await Bus.findById(req.params.id);
+    const bus = await Bus.findById(
+      req.params.id
+    );
 
     if (!bus) {
 
@@ -69,9 +70,15 @@ exports.createBus = async (req, res) => {
       driverName,
       route,
       capacity,
+      departureTime,
+      arrivalTime,
       status
     } = req.body;
 
+
+    // ======================================
+    // REQUIRED FIELDS
+    // ======================================
 
     if (
       !busNumber ||
@@ -93,12 +100,15 @@ exports.createBus = async (req, res) => {
     ) {
 
       return res.status(400).json({
-        message: "Bus capacity is required"
+        message:
+          "Bus capacity is required"
       });
     }
 
 
-    // Check duplicate bus number
+    // ======================================
+    // CHECK DUPLICATE BUS NUMBER
+    // ======================================
 
     const existingBus =
       await Bus.findOne({
@@ -116,7 +126,9 @@ exports.createBus = async (req, res) => {
     }
 
 
-    // Check duplicate registration
+    // ======================================
+    // CHECK DUPLICATE REGISTRATION
+    // ======================================
 
     const existingRegistration =
       await Bus.findOne({
@@ -134,30 +146,39 @@ exports.createBus = async (req, res) => {
     }
 
 
-    const bus =
-      await Bus.create({
+    // ======================================
+    // CREATE BUS
+    // ======================================
 
-        busNumber:
-          busNumber.trim(),
+    const bus = await Bus.create({
 
-        registrationNumber:
-          registrationNumber.trim(),
+      busNumber:
+        busNumber.trim(),
 
-        driverName:
-          driverName.trim(),
+      registrationNumber:
+        registrationNumber.trim(),
 
-        route:
-          route.trim(),
+      driverName:
+        driverName.trim(),
 
-        capacity:
-          Number(capacity),
+      route:
+        route.trim(),
 
-        status:
-          status === "Inactive"
-            ? "Inactive"
-            : "Active"
+      capacity:
+        Number(capacity),
 
-      });
+      departureTime:
+        departureTime || "",
+
+      arrivalTime:
+        arrivalTime || "",
+
+      status:
+        status === "Inactive"
+          ? "Inactive"
+          : "Active"
+
+    });
 
 
     res.status(201).json({
@@ -179,7 +200,9 @@ exports.createBus = async (req, res) => {
     res.status(500).json({
       message:
         "Unable to add bus",
-      error: error.message
+
+      error:
+        error.message
     });
   }
 };
@@ -198,9 +221,15 @@ exports.updateBus = async (req, res) => {
       driverName,
       route,
       capacity,
+      departureTime,
+      arrivalTime,
       status
     } = req.body;
 
+
+    // ======================================
+    // FIND BUS
+    // ======================================
 
     const bus =
       await Bus.findById(
@@ -211,26 +240,33 @@ exports.updateBus = async (req, res) => {
     if (!bus) {
 
       return res.status(404).json({
-        message: "Bus not found"
+        message:
+          "Bus not found"
       });
     }
 
 
-    // Check duplicate bus number
+    // ======================================
+    // CHECK DUPLICATE BUS NUMBER
+    // ======================================
 
     if (
       busNumber !== undefined &&
-      busNumber.trim() !== bus.busNumber
+      busNumber.trim() !==
+        bus.busNumber
     ) {
 
       const duplicateBus =
         await Bus.findOne({
+
           busNumber:
             busNumber.trim(),
 
           _id: {
-            $ne: req.params.id
+            $ne:
+              req.params.id
           }
+
         });
 
 
@@ -244,7 +280,9 @@ exports.updateBus = async (req, res) => {
     }
 
 
-    // Check duplicate registration
+    // ======================================
+    // CHECK DUPLICATE REGISTRATION
+    // ======================================
 
     if (
       registrationNumber !== undefined &&
@@ -254,12 +292,15 @@ exports.updateBus = async (req, res) => {
 
       const duplicateRegistration =
         await Bus.findOne({
+
           registrationNumber:
             registrationNumber.trim(),
 
           _id: {
-            $ne: req.params.id
+            $ne:
+              req.params.id
           }
+
         });
 
 
@@ -272,6 +313,10 @@ exports.updateBus = async (req, res) => {
       }
     }
 
+
+    // ======================================
+    // UPDATE BASIC DETAILS
+    // ======================================
 
     if (busNumber !== undefined) {
 
@@ -316,6 +361,38 @@ exports.updateBus = async (req, res) => {
     }
 
 
+    // ======================================
+    // UPDATE DEPARTURE TIME
+    // ======================================
+
+    if (
+      departureTime !== undefined
+    ) {
+
+      bus.departureTime =
+        departureTime;
+
+    }
+
+
+    // ======================================
+    // UPDATE ARRIVAL TIME
+    // ======================================
+
+    if (
+      arrivalTime !== undefined
+    ) {
+
+      bus.arrivalTime =
+        arrivalTime;
+
+    }
+
+
+    // ======================================
+    // UPDATE STATUS
+    // ======================================
+
     if (status !== undefined) {
 
       bus.status =
@@ -346,9 +423,13 @@ exports.updateBus = async (req, res) => {
     );
 
     res.status(500).json({
+
       message:
         "Unable to update bus",
-      error: error.message
+
+      error:
+        error.message
+
     });
   }
 };
@@ -370,7 +451,8 @@ exports.deleteBus = async (req, res) => {
     if (!bus) {
 
       return res.status(404).json({
-        message: "Bus not found"
+        message:
+          "Bus not found"
       });
     }
 
@@ -390,9 +472,13 @@ exports.deleteBus = async (req, res) => {
     );
 
     res.status(500).json({
+
       message:
         "Unable to delete bus",
-      error: error.message
+
+      error:
+        error.message
+
     });
   }
 };

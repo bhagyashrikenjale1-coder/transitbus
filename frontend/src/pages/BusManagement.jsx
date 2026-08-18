@@ -28,14 +28,29 @@ function BusManagement() {
     useState(null);
 
 
+  // ==========================================
+  // FORM
+  // ==========================================
+
   const [form, setForm] =
     useState({
+
       busNumber: "",
+
       registrationNumber: "",
+
       driverName: "",
+
       route: "",
+
       capacity: "",
+
+      departureTime: "",
+
+      arrivalTime: "",
+
       status: "Active"
+
     });
 
 
@@ -164,6 +179,7 @@ function BusManagement() {
   useEffect(() => {
 
     loadBuses();
+
     loadRoutes();
 
   }, []);
@@ -176,28 +192,41 @@ function BusManagement() {
   const handleChange = (e) => {
 
     setForm({
+
       ...form,
 
       [e.target.name]:
         e.target.value
+
     });
 
   };
 
 
   // ==========================================
-  // RESET
+  // RESET FORM
   // ==========================================
 
   const resetForm = () => {
 
     setForm({
+
       busNumber: "",
+
       registrationNumber: "",
+
       driverName: "",
+
       route: "",
+
       capacity: "",
+
+      departureTime: "",
+
+      arrivalTime: "",
+
       status: "Active"
+
     });
 
     setEditingBus(null);
@@ -227,6 +256,7 @@ function BusManagement() {
           await fetch(
             API_URL,
             {
+
               method: "POST",
 
               headers: {
@@ -258,6 +288,12 @@ function BusManagement() {
                     Number(
                       form.capacity
                     ),
+
+                  departureTime:
+                    form.departureTime,
+
+                  arrivalTime:
+                    form.arrivalTime,
 
                   status:
                     form.status
@@ -299,6 +335,7 @@ function BusManagement() {
         alert(error.message);
 
       }
+
     };
 
 
@@ -330,6 +367,12 @@ function BusManagement() {
       capacity:
         bus.capacity ?? "",
 
+      departureTime:
+        bus.departureTime || "",
+
+      arrivalTime:
+        bus.arrivalTime || "",
+
       status:
         bus.status || "Active"
 
@@ -337,8 +380,11 @@ function BusManagement() {
 
 
     window.scrollTo({
+
       top: 0,
+
       behavior: "smooth"
+
     });
 
   };
@@ -366,6 +412,7 @@ function BusManagement() {
           await fetch(
             `${API_URL}/${editingBus._id}`,
             {
+
               method: "PUT",
 
               headers: {
@@ -397,6 +444,12 @@ function BusManagement() {
                     Number(
                       form.capacity
                     ),
+
+                  departureTime:
+                    form.departureTime,
+
+                  arrivalTime:
+                    form.arrivalTime,
 
                   status:
                     form.status
@@ -438,6 +491,7 @@ function BusManagement() {
         alert(error.message);
 
       }
+
     };
 
 
@@ -455,7 +509,9 @@ function BusManagement() {
 
 
       if (!confirmDelete) {
+
         return;
+
       }
 
 
@@ -471,12 +527,16 @@ function BusManagement() {
           await fetch(
             `${API_URL}/${id}`,
             {
+
               method: "DELETE",
 
               headers: {
+
                 Authorization:
                   `Bearer ${token}`
+
               }
+
             }
           );
 
@@ -508,6 +568,7 @@ function BusManagement() {
         alert(error.message);
 
       }
+
     };
 
 
@@ -526,7 +587,9 @@ function BusManagement() {
 
 
         if (!text) {
+
           return true;
+
         }
 
 
@@ -581,7 +644,9 @@ function BusManagement() {
     <div className="bus-page">
 
 
-      {/* HEADER */}
+      {/* ======================================
+          HEADER
+      ====================================== */}
 
       <header className="bus-nav">
 
@@ -614,13 +679,17 @@ function BusManagement() {
               "/admin-dashboard"
           }
         >
+
           ← Dashboard
+
         </button>
 
       </header>
 
 
-      {/* HERO */}
+      {/* ======================================
+          HERO
+      ====================================== */}
 
       <section className="bus-hero">
 
@@ -672,12 +741,16 @@ function BusManagement() {
       </section>
 
 
-      {/* CONTENT */}
+      {/* ======================================
+          CONTENT
+      ====================================== */}
 
       <main className="bus-content">
 
 
-        {/* ADD / EDIT */}
+        {/* ======================================
+            ADD / EDIT FORM
+        ====================================== */}
 
         <section className="bus-form-card">
 
@@ -707,7 +780,9 @@ function BusManagement() {
               onClick={() => {
 
                 if (showForm) {
+
                   resetForm();
+
                 }
 
                 setShowForm(
@@ -756,8 +831,7 @@ function BusManagement() {
                   onChange={
                     handleChange
                   }
-                  placeholder=
-                    "Example: BUS-101"
+                  placeholder="Example: BUS-101"
                   required
                 />
 
@@ -782,8 +856,7 @@ function BusManagement() {
                   onChange={
                     handleChange
                   }
-                  placeholder=
-                    "Example: MH12AB1234"
+                  placeholder="Example: MH12AB1234"
                   required
                 />
 
@@ -808,8 +881,7 @@ function BusManagement() {
                   onChange={
                     handleChange
                   }
-                  placeholder=
-                    "Enter driver name"
+                  placeholder="Enter driver name"
                   required
                 />
 
@@ -877,8 +949,7 @@ function BusManagement() {
                     onChange={
                       handleChange
                     }
-                    placeholder=
-                      "Enter route"
+                    placeholder="Enter route"
                     required
                   />
 
@@ -905,10 +976,55 @@ function BusManagement() {
                   onChange={
                     handleChange
                   }
-                  placeholder=
-                    "Example: 50"
+                  placeholder="Example: 50"
                   min="1"
                   required
+                />
+
+              </div>
+
+
+              {/* DEPARTURE TIME */}
+
+              <div className="input-box">
+
+                <label>
+                  DEPARTURE TIME
+                </label>
+
+
+                <input
+                  type="time"
+                  name="departureTime"
+                  value={
+                    form.departureTime
+                  }
+                  onChange={
+                    handleChange
+                  }
+                />
+
+              </div>
+
+
+              {/* ARRIVAL TIME */}
+
+              <div className="input-box">
+
+                <label>
+                  ARRIVAL TIME
+                </label>
+
+
+                <input
+                  type="time"
+                  name="arrivalTime"
+                  value={
+                    form.arrivalTime
+                  }
+                  onChange={
+                    handleChange
+                  }
                 />
 
               </div>
@@ -975,7 +1091,9 @@ function BusManagement() {
 
                   }}
                 >
+
                   Cancel
+
                 </button>
 
               )}
@@ -987,7 +1105,9 @@ function BusManagement() {
         </section>
 
 
-        {/* BUS LIST */}
+        {/* ======================================
+            BUS LIST
+        ====================================== */}
 
         <section className="bus-list-card">
 
@@ -1030,8 +1150,7 @@ function BusManagement() {
                   e.target.value
                 )
               }
-              placeholder=
-                "🔍 Search bus..."
+              placeholder="🔍 Search bus..."
               style={{
                 width: "260px",
                 padding:
@@ -1079,14 +1198,17 @@ function BusManagement() {
           {loading ? (
 
             <div className="bus-empty">
+
               Loading buses...
+
             </div>
 
-          ) : filteredBuses.length ===
-            0 ? (
+          ) : filteredBuses.length === 0 ? (
 
             <div className="bus-empty">
+
               No buses found.
+
             </div>
 
           ) : (
@@ -1121,6 +1243,14 @@ function BusManagement() {
 
                     <th>
                       CAPACITY
+                    </th>
+
+                    <th>
+                      DEPARTURE
+                    </th>
+
+                    <th>
+                      ARRIVAL
                     </th>
 
                     <th>
@@ -1194,6 +1324,30 @@ function BusManagement() {
                         </td>
 
 
+                        {/* DEPARTURE */}
+
+                        <td>
+
+                          {bus.departureTime
+                            ? `🕐 ${bus.departureTime}`
+                            : "🕐 --"}
+
+                        </td>
+
+
+                        {/* ARRIVAL */}
+
+                        <td>
+
+                          {bus.arrivalTime
+                            ? `🕐 ${bus.arrivalTime}`
+                            : "🕐 --"}
+
+                        </td>
+
+
+                        {/* STATUS */}
+
                         <td>
 
                           <span
@@ -1213,6 +1367,8 @@ function BusManagement() {
 
                         </td>
 
+
+                        {/* ACTION */}
 
                         <td>
 
@@ -1247,7 +1403,9 @@ function BusManagement() {
                                   "white"
                               }}
                             >
+
                               Edit
+
                             </button>
 
 
@@ -1273,7 +1431,9 @@ function BusManagement() {
                                   "white"
                               }}
                             >
+
                               Delete
+
                             </button>
 
                           </div>
@@ -1298,7 +1458,9 @@ function BusManagement() {
       </main>
 
 
-      {/* FOOTER */}
+      {/* ======================================
+          FOOTER
+      ====================================== */}
 
       <footer className="bus-footer">
 

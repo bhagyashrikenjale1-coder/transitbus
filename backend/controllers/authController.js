@@ -1,10 +1,11 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const User = require("../models/User");
 
-// ======================================================
+// ==========================================
 // CREATE TOKEN
-// ======================================================
+// ==========================================
 
 const createToken = (user) => {
   return jwt.sign(
@@ -21,11 +22,11 @@ const createToken = (user) => {
   );
 };
 
-// ======================================================
+// ==========================================
 // REGISTER
-// ======================================================
+// ==========================================
 
-const register = async (req, res) => {
+exports.register = async (req, res) => {
   try {
     const {
       name,
@@ -34,94 +35,149 @@ const register = async (req, res) => {
       role,
       branch,
       route,
+      fee,
     } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({
-        message: "Name, email and password are required",
+        message:
+          "Name, email and password are required",
       });
     }
 
     const existingUser = await User.findOne({
-      email: email.toLowerCase(),
+      email: email.trim().toLowerCase(),
     });
 
     if (existingUser) {
       return res.status(400).json({
-        message: "User already exists",
+        message:
+          "User already exists with this email",
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    // ==========================================
+    // VALIDATE ROUTE ID
+    // ==========================================
+
+    let routeId = null;
+
+    if (route && route !== "") {
+      if (!mongoose.Types.ObjectId.isValid(route)) {
+        return res.status(400).json({
+          message: "Invalid route ID",
+        });
+      }
+
+      routeId = route;
+    }
+
+    // ==========================================
+    // HASH PASSWORD
+    // ==========================================
+
+    const hashedPassword = await bcrypt.hash(
+      password,
+      10
+    );
+
+    // ==========================================
+    // CREATE USER
+    // ==========================================
 
     const user = await User.create({
-      name,
-      email: email.toLowerCase(),
+      name: name.trim(),
+
+      email: email.trim().toLowerCase(),
+
       password: hashedPassword,
+
       role: role || "student",
+
       branch: branch || "",
-      route: route || "",
+
+      route: routeId,
+
+      fee:
+        fee !== undefined && fee !== ""
+          ? Number(fee)
+          : 0,
     });
 
+    const token = createToken(user);
+
     res.status(201).json({
-      message: "User registered successfully",
+      message: "Registration successful",
+
+      token,
 
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         role: user.role,
-        branch: user.branch || "",
-        route: user.route || "",
+        branch: user.branch,
+        route: user.route,
+        fee: user.fee,
       },
     });
   } catch (error) {
-    console.error("REGISTER ERROR:", error);
+    console.error(
+      "Register Error:",
+      error
+    );
 
     res.status(500).json({
-      message: "Server error during registration",
+      message: "Unable to register user",
+      error: error.message,
     });
   }
 };
 
-// ======================================================
+// ==========================================
 // LOGIN
-// ======================================================
+// ==========================================
 
-const login = async (req, res) => {
+exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const {
+      email,
+      password,
+    } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({
-        message: "Email and password are required",
+        message:
+          "Email and password are required",
       });
     }
 
     const user = await User.findOne({
-      email: email.toLowerCase(),
+      email: email.trim().toLowerCase(),
     });
 
     if (!user) {
       return res.status(401).json({
-        message: "Invalid email or password",
+        message:
+          "Invalid email or password",
       });
     }
 
-    const passwordMatch = await bcrypt.compare(
+    const isMatch = await bcrypt.compare(
       password,
       user.password
     );
 
-    if (!passwordMatch) {
+    if (!isMatch) {
       return res.status(401).json({
-        message: "Invalid email or password",
+        message:
+          "Invalid email or password",
       });
     }
 
     const token = createToken(user);
 
-    res.json({
+    res.status(200).json({
       message: "Login successful",
 
       token,
@@ -132,213 +188,42 @@ const login = async (req, res) => {
         email: user.email,
         role: user.role,
         branch: user.branch || "",
-        route: user.route || "",
+        route: user.route || null,
+        fee: user.fee || 0,
       },
     });
   } catch (error) {
-    console.error("LOGIN ERROR:", error);
-
-    res.status(500).json({
-      message: "Server error during login",
-    });
-  }
-};
-
-// ======================================================
-// GET ALL STUDENTS
-// ======================================================
-
-const getStudents = async (req, res) => {
-  try {
-    const students = await User.find({
-      role: "student",
-    })
-      .select("-password")
-      .sort({ createdAt: -1 });
-
-    res.json(students);
-  } catch (error) {
-    console.error("GET STUDENTS ERROR:", error);
-
-    res.status(500).json({
-      message: "Unable to get students",
-    });
-  }
-};
-
-// ======================================================
-// CREATE STUDENT
-// ======================================================
-
-const createStudent = async (req, res) => {
-  try {
-    const {
-      name,
-      email,
-      password,
-      branch,
-      route,
-    } = req.body;
-
-    if (!name || !email || !password) {
-      return res.status(400).json({
-        message: "Name, email and password are required",
-      });
-    }
-
-    const existingStudent = await User.findOne({
-      email: email.toLowerCase(),
-    });
-
-    if (existingStudent) {
-      return res.status(400).json({
-        message: "Student already exists",
-      });
-    }
-
-    const hashedPassword = await bcrypt.hash(
-      password,
-      10
+    console.error(
+      "Login Error:",
+      error
     );
 
-    const student = await User.create({
-      name,
-      email: email.toLowerCase(),
-      password: hashedPassword,
-      role: "student",
-      branch: branch || "",
-      route: route || "",
-    });
-
-    res.status(201).json({
-      message: "Student added successfully",
-
-      student: {
-        _id: student._id,
-        name: student.name,
-        email: student.email,
-        branch: student.branch || "",
-        route: student.route || "",
-        role: student.role,
-        createdAt: student.createdAt,
-      },
-    });
-  } catch (error) {
-    console.error("CREATE STUDENT ERROR:", error);
-
     res.status(500).json({
-      message: "Unable to create student",
+      message: "Unable to login",
+      error: error.message,
     });
   }
 };
 
-// ======================================================
-// UPDATE STUDENT
-// ======================================================
+// ==========================================
+// GET CURRENT USER PROFILE
+// ==========================================
 
-const updateStudent = async (req, res) => {
+exports.getProfile = async (req, res) => {
   try {
-    const { id } = req.params;
+    const student = await User.findById(
+      req.user.id
+    )
+      .populate({
+        path: "route",
 
-    const {
-      name,
-      email,
-      branch,
-      route,
-    } = req.body;
+        populate: {
+          path: "driver",
 
-    const student = await User.findOne({
-      _id: id,
-      role: "student",
-    });
-
-    if (!student) {
-      return res.status(404).json({
-        message: "Student not found",
-      });
-    }
-
-    if (name !== undefined) {
-      student.name = name;
-    }
-
-    if (email !== undefined) {
-      student.email = email.toLowerCase();
-    }
-
-    if (branch !== undefined) {
-      student.branch = branch;
-    }
-
-    if (route !== undefined) {
-      student.route = route;
-    }
-
-    await student.save();
-
-    res.json({
-      message: "Student updated successfully",
-
-      student: {
-        id: student._id,
-        name: student.name,
-        email: student.email,
-        branch: student.branch || "",
-        route: student.route || "",
-        role: student.role,
-      },
-    });
-  } catch (error) {
-    console.error("UPDATE STUDENT ERROR:", error);
-
-    res.status(500).json({
-      message: "Unable to update student",
-    });
-  }
-};
-
-// ======================================================
-// DELETE STUDENT
-// ======================================================
-
-const deleteStudent = async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    const student = await User.findOne({
-      _id: id,
-      role: "student",
-    });
-
-    if (!student) {
-      return res.status(404).json({
-        message: "Student not found",
-      });
-    }
-
-    await User.findByIdAndDelete(id);
-
-    res.json({
-      message: "Student deleted successfully",
-    });
-  } catch (error) {
-    console.error("DELETE STUDENT ERROR:", error);
-
-    res.status(500).json({
-      message: "Unable to delete student",
-    });
-  }
-};
-
-// ======================================================
-// GET MY PROFILE
-// ======================================================
-
-const getMyProfile = async (req, res) => {
-  try {
-    const userId = req.user._id || req.user.id;
-
-    const student = await User.findById(userId)
+          select:
+            "name phone licenseNumber status",
+        },
+      })
       .select("-password");
 
     if (!student) {
@@ -347,61 +232,379 @@ const getMyProfile = async (req, res) => {
       });
     }
 
-    if (student.role !== "student") {
-      return res.status(403).json({
-        message: "Only students can access this profile",
+    // ==========================================
+    // ROUTE
+    // ==========================================
+
+    const route = student.route || null;
+
+    // ==========================================
+    // DRIVER
+    // ==========================================
+
+    const driver = route?.driver || null;
+
+    // ==========================================
+    // RESPONSE
+    // ==========================================
+
+    res.status(200).json({
+      student: {
+        _id: student._id,
+
+        name: student.name,
+
+        email: student.email,
+
+        branch:
+          student.branch || "",
+
+        route: route,
+
+        routeName:
+          route?.name || "",
+
+        routeFee:
+          route?.fee !== undefined
+            ? route.fee
+            : student.fee || 0,
+
+        driver: driver,
+
+        driverName:
+          driver?.name || "",
+
+        driverMobile:
+          driver?.phone || "",
+      },
+    });
+  } catch (error) {
+    console.error(
+      "Get Profile Error:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Unable to load student profile",
+
+      error: error.message,
+    });
+  }
+};
+
+// ==========================================
+// GET ALL STUDENTS
+// ==========================================
+
+exports.getStudents = async (
+  req,
+  res
+) => {
+  try {
+    const students =
+      await User.find({
+        role: "student",
+      })
+        .select("-password")
+        .populate({
+          path: "route",
+
+          populate: {
+            path: "driver",
+
+            select:
+              "name phone licenseNumber status",
+          },
+        })
+        .sort({
+          createdAt: -1,
+        });
+
+    res.status(200).json(
+      students
+    );
+  } catch (error) {
+    console.error(
+      "Get Students Error:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Unable to load students",
+
+      error: error.message,
+    });
+  }
+};
+
+// ==========================================
+// GET USER BY ID
+// ==========================================
+
+exports.getUserById = async (
+  req,
+  res
+) => {
+  try {
+    const user =
+      await User.findById(
+        req.params.id
+      )
+        .select("-password")
+        .populate({
+          path: "route",
+
+          populate: {
+            path: "driver",
+
+            select:
+              "name phone licenseNumber status",
+          },
+        });
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
       });
     }
 
-    res.json({
-      id: student._id,
-      name: student.name,
-      email: student.email,
-      role: student.role,
-      branch: student.branch || "",
-      route: student.route || "",
-    });
+    res.status(200).json(user);
   } catch (error) {
-    console.error("GET MY PROFILE ERROR:", error);
+    console.error(
+      "Get User Error:",
+      error
+    );
 
     res.status(500).json({
-      message: "Unable to get profile",
-    });
-  }
-};
-
-// ======================================================
-// UPDATE MY PROFILE
-// ======================================================
-// Student स्वतः branch/route change करू शकणार नाही.
-// Admin ने assign केलेली information फक्त display होईल.
-
-const updateMyProfile = async (req, res) => {
-  try {
-    return res.status(403).json({
       message:
-        "Students cannot change branch or route. Please contact administrator.",
-    });
-  } catch (error) {
-    console.error("UPDATE MY PROFILE ERROR:", error);
+        "Unable to load user",
 
-    res.status(500).json({
-      message: "Unable to update profile",
+      error: error.message,
     });
   }
 };
 
-// ======================================================
-// EXPORT
-// ======================================================
+// ==========================================
+// UPDATE USER
+// ==========================================
 
-module.exports = {
-  register,
-  login,
-  getStudents,
-  createStudent,
-  updateStudent,
-  deleteStudent,
-  getMyProfile,
-  updateMyProfile,
+exports.updateUser = async (
+  req,
+  res
+) => {
+  try {
+    const {
+      name,
+      email,
+      password,
+      branch,
+      route,
+      role,
+      fee,
+    } = req.body;
+
+    const user =
+      await User.findById(
+        req.params.id
+      );
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    // ==========================================
+    // NAME
+    // ==========================================
+
+    if (name !== undefined) {
+      user.name =
+        String(name).trim();
+    }
+
+    // ==========================================
+    // EMAIL
+    // ==========================================
+
+    if (email !== undefined) {
+      const newEmail =
+        email
+          .trim()
+          .toLowerCase();
+
+      const duplicate =
+        await User.findOne({
+          email: newEmail,
+
+          _id: {
+            $ne: req.params.id,
+          },
+        });
+
+      if (duplicate) {
+        return res.status(400).json({
+          message:
+            "Email already exists",
+        });
+      }
+
+      user.email = newEmail;
+    }
+
+    // ==========================================
+    // PASSWORD
+    // ==========================================
+
+    if (
+      password !== undefined &&
+      password !== ""
+    ) {
+      user.password =
+        await bcrypt.hash(
+          password,
+          10
+        );
+    }
+
+    // ==========================================
+    // BRANCH
+    // ==========================================
+
+    if (branch !== undefined) {
+      user.branch =
+        String(branch).trim();
+    }
+
+    // ==========================================
+    // ROUTE
+    // ==========================================
+
+    if (route !== undefined) {
+      if (
+        route === null ||
+        route === ""
+      ) {
+        user.route = null;
+      } else {
+        if (
+          !mongoose.Types.ObjectId.isValid(
+            route
+          )
+        ) {
+          return res.status(400).json({
+            message:
+              "Invalid route ID",
+          });
+        }
+
+        user.route = route;
+      }
+    }
+
+    // ==========================================
+    // FEE
+    // ==========================================
+
+    if (
+      fee !== undefined &&
+      fee !== ""
+    ) {
+      user.fee = Number(fee);
+    }
+
+    // ==========================================
+    // ROLE
+    // ==========================================
+
+    if (role !== undefined) {
+      user.role = role;
+    }
+
+    // ==========================================
+    // SAVE
+    // ==========================================
+
+    await user.save();
+
+    // ==========================================
+    // GET UPDATED USER
+    // ==========================================
+
+    const updatedUser =
+      await User.findById(
+        user._id
+      )
+        .select("-password")
+        .populate({
+          path: "route",
+
+          populate: {
+            path: "driver",
+
+            select:
+              "name phone licenseNumber status",
+          },
+        });
+
+    res.status(200).json({
+      message:
+        "User updated successfully",
+
+      user: updatedUser,
+    });
+  } catch (error) {
+    console.error(
+      "Update User Error:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Unable to update user",
+
+      error: error.message,
+    });
+  }
+};
+
+// ==========================================
+// DELETE USER
+// ==========================================
+
+exports.deleteUser = async (
+  req,
+  res
+) => {
+  try {
+    const user =
+      await User.findByIdAndDelete(
+        req.params.id
+      );
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    res.status(200).json({
+      message:
+        "User deleted successfully",
+    });
+  } catch (error) {
+    console.error(
+      "Delete User Error:",
+      error
+    );
+
+    res.status(500).json({
+      message:
+        "Unable to delete user",
+
+      error: error.message,
+    });
+  }
 };

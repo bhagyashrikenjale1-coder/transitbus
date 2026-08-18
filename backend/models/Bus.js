@@ -33,6 +33,28 @@ const busSchema = new mongoose.Schema(
       required: true
     },
 
+    // ==============================
+    // DEPARTURE TIME
+    // ==============================
+
+    departureTime: {
+      type: String,
+      default: ""
+    },
+
+    // ==============================
+    // ARRIVAL TIME
+    // ==============================
+
+    arrivalTime: {
+      type: String,
+      default: ""
+    },
+
+    // ==============================
+    // STATUS
+    // ==============================
+
     status: {
       type: String,
       enum: ["Active", "Inactive"],
